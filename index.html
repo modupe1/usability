@@ -13,7 +13,7 @@
 /* Layout: radiology reading-room workstation — controls band on top, the image as the hero on the left, linked plots and live metrics in a right rail. */
 :root{
   --bg:#eef1f3; --panel:#ffffff; --ink:#15202a; --muted:#5b6873; --line:#d5dce1;
-  --accent:#0b7f8c; --accent-soft:#d8eef0; --viewer:#05080b; --warn:#b45309;
+  --accent:#3d4f63; --accent-soft:#e3e8ee; --viewer:#05080b; --warn:#b45309;
   --r:#d63a3a; --g:#2f9e57; --b:#2f6fd6;
   --f-display:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
   --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -21,11 +21,11 @@
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0d1216; --panel:#151c22; --ink:#e4eaee; --muted:#95a3ad; --line:#26313a;
-  --accent:#3cc3cf; --accent-soft:#14363a; --viewer:#000000; --warn:#f0a447;
+  --accent:#a9bbcf; --accent-soft:#243140; --viewer:#000000; --warn:#f0a447;
   --r:#ff6b6b; --g:#5fd38a; --b:#6ea4ff; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0d1216; --panel:#151c22; --ink:#e4eaee; --muted:#95a3ad; --line:#26313a;
-  --accent:#3cc3cf; --accent-soft:#14363a; --viewer:#000000; --warn:#f0a447;
+  --accent:#a9bbcf; --accent-soft:#243140; --viewer:#000000; --warn:#f0a447;
   --r:#ff6b6b; --g:#5fd38a; --b:#6ea4ff; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.45}
@@ -57,9 +57,10 @@ select{background:var(--panel);border:1px solid var(--line);border-radius:6px;pa
 .viewer-top{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;color:#c9d3da}
 .viewer-top .label{color:#8fa0ab}
 .viewer canvas#img{width:100%;max-width:100%;aspect-ratio:1/1;image-rendering:pixelated;display:block;border-radius:4px;background:#000;cursor:crosshair}
+[hidden]{display:none!important}
 .seg{display:inline-flex;border:1px solid #33414b;border-radius:6px;overflow:hidden}
 .seg button{background:transparent;border:0;color:#c9d3da;padding:5px 10px;cursor:pointer}
-.seg button[aria-pressed="true"]{background:#1f3a40;color:#fff}
+.seg button[aria-pressed="true"]{background:#3a4756;color:#fff}
 .wincontrols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:8px 14px;align-items:end;color:#c9d3da}
 .wincontrols .ctl .label{color:#c9d3da}
 .chk{display:flex;gap:6px;align-items:center;font-size:12.5px;color:#c9d3da;padding-bottom:6px}
@@ -207,7 +208,7 @@ footer code{font-family:var(--f-mono);font-size:11.5px}
   </section>
 
   <footer>
-    The built-in real examples are two axial slices of ICBM MRA volume BG0006 (healthy; a held-out volume of the benchmark) and two aneurysm cases from the Lausanne TOF-MRA cohort (OpenNeuro ds003949; slice and thin slab MIP through the aneurysm, with the dataset's aneurysm label as an optional yellow outline), all exported with the paper's own normalization, vesselness and vessel mask; they open with a wider display window (level 0.6, width 1.4) so that the brightest vessels are not clipped. The synthetic phantom has a circle-of-Willis-like vessel tree and one saccular aneurysm (low vesselness, so it takes a different hue). Metrics follow the paper in 2-D: ΔE d′ uses CIE76 distances to the mean ring color; vessel order inversion is the share of 20,000 sampled vessel-voxel pairs whose Rec.&nbsp;709 luminance order disagrees with the grayscale order; local contrast is mean vessel luminance minus mean ring luminance; visible color is the share of vessel voxels with C* above 2.3 CIELAB units on a calibrated sRGB display. The soft weight is smoothed within the slice, whereas the paper smooths in 3-D.
+    The built-in real examples are two axial slices of ICBM MRA volume BG0006 (healthy; a held-out volume of the benchmark) and two aneurysm cases from the Lausanne TOF-MRA cohort (OpenNeuro ds003949; slice and thin slab MIP through the aneurysm, with the dataset's aneurysm label as an optional orange outline), all exported with the paper's own normalization, vesselness and vessel mask; they open with a wider display window (level 0.6, width 1.4) so that the brightest vessels are not clipped. The synthetic phantom has a circle-of-Willis-like vessel tree and one saccular aneurysm (low vesselness, so it takes a different hue). Metrics follow the paper in 2-D: ΔE d′ uses CIE76 distances to the mean ring color; vessel order inversion is the share of 20,000 sampled vessel-voxel pairs whose Rec.&nbsp;709 luminance order disagrees with the grayscale order; local contrast is mean vessel luminance minus mean ring luminance; visible color is the share of vessel voxels with C* above 2.3 CIELAB units on a calibrated sRGB display. The soft weight is smoothed within the slice, whereas the paper smooths in 3-D.
   </footer>
 </div>
 
@@ -458,7 +459,7 @@ function drawImage(ds, rgb){
     const x = i % ds.w, gray = state.view === "gray" || (state.view === "split" && x < splitX);
     const r = gray ? I[i] : rgb[3 * i], g = gray ? I[i] : rgb[3 * i + 1], b = gray ? I[i] : rgb[3 * i + 2];
     d[4 * i] = r * 255 + 0.5; d[4 * i + 1] = g * 255 + 0.5; d[4 * i + 2] = b * 255 + 0.5; d[4 * i + 3] = 255; }
-  if (state.showL && ds.Ledge) for (let i = 0; i < n; i++) if (ds.Ledge[i]) { d[4 * i] = 255; d[4 * i + 1] = 214; d[4 * i + 2] = 0; }
+  if (state.showL && ds.Ledge) for (let i = 0; i < n; i++) if (ds.Ledge[i]) { d[4 * i] = 255; d[4 * i + 1] = 90; d[4 * i + 2] = 31; }
   octx.putImageData(id, 0, 0);
   const vh = ds.h / z, cyp = state.center ? state.center[1] : ds.h / 2, sy = Math.min(ds.h - vh, Math.max(0, cyp - vh / 2));
   ictx.imageSmoothingEnabled = false;
@@ -466,7 +467,7 @@ function drawImage(ds, rgb){
   if (state.view === "split") { ictx.fillStyle = "rgba(255,255,255,.55)"; ictx.fillRect(Math.floor(W / 2), 0, Math.max(1, z / 2), H); }
   state.viewBox = [sx, sy, vw, vh];
   if (state.mark) { const mx = (state.mark[0] - sx) / vw * W, my = (state.mark[1] - sy) / vh * H;
-    ictx.lineWidth = Math.max(2, W / 220); ictx.strokeStyle = "#ffd600"; ictx.beginPath(); ictx.arc(mx, my, W / 28, 0, 2 * PI); ictx.stroke();
+    ictx.lineWidth = Math.max(2, W / 220); ictx.strokeStyle = "#ff5a1f"; ictx.beginPath(); ictx.arc(mx, my, W / 28, 0, 2 * PI); ictx.stroke();
     ictx.beginPath(); ictx.moveTo(mx - W / 18, my); ictx.lineTo(mx - W / 40, my); ictx.moveTo(mx + W / 40, my); ictx.lineTo(mx + W / 18, my);
     ictx.moveTo(mx, my - W / 18); ictx.lineTo(mx, my - W / 40); ictx.moveTo(mx, my + W / 40); ictx.lineTo(mx, my + W / 18); ictx.stroke(); }
 }
