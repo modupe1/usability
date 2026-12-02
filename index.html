@@ -601,7 +601,7 @@ window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", (
 new MutationObserver(() => update(true)).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
 
 /* ---------- user study (task mode) ---------- */
-const STUDY_VERSION = 1;
+const STUDY_VERSION = 2;
 const SUS = ["I think that I would like to use this system frequently.", "I found the system unnecessarily complex.",
   "I thought the system was easy to use.", "I think that I would need the support of a technical person to be able to use this system.",
   "I found the various functions in this system were well integrated.", "I thought there was too much inconsistency in this system.",
@@ -664,7 +664,7 @@ function csvOf(rows){
   return [cols.join(","), ...rows.map(r => cols.map(c => q(r[c])).join(","))].join("\n");
 }
 function flatten(d){
-  const o = {participant: d.code, started: d.startedAt, completed: d.completedAt || "", ...Object.fromEntries(Object.entries(d.background || {}).map(([k, v]) => ["bg_" + k, v]))};
+  const o = {participant: d.code, version: d.v, started: d.startedAt, completed: d.completedAt || "", ...Object.fromEntries(Object.entries(d.background || {}).map(([k, v]) => ["bg_" + k, v]))};
   for (const r of d.ratings || []) { o[`rate_${r.img}_${r.cond}`] = r.rating; o[`rate_${r.img}_${r.cond}_ms`] = r.ms; o[`rate_${r.img}_${r.cond}_shown`] = r.position; }
   for (const p of d.prefs || []) o[`pref_${p.img}`] = p.choice;
   if (d.tune) Object.assign(o, {tune_alpha: d.tune.alpha, tune_gw: d.tune.gw, tune_ms: d.tune.ms, tune_dE: d.tune.dprime, tune_inv: d.tune.inv, tune_contrast: d.tune.contrast});
@@ -720,7 +720,7 @@ function renderStudy(){
   if (sc.t === "rate") {
     viewFor(sc.img, sc.cond, null, 2);
     body.innerHTML = `<h3>Image ${imgNo(sc)}, view ${sc.k + 1} of 2</h3>
-      <p>Look at the image for as long as you need. It is shown at 2× zoom.</p>
+      <p>Look at the image for as long as you need. It is shown at 2× zoom. In these MRA images, blood vessels appear bright.</p>
       <div class="q"><span>In this view, vessels are easy to distinguish from the surrounding tissue.</span>${scale("r")}</div>
       <button class="primary" id="st-next">Continue</button>`;
     gate($("st-next"), ["r"]);
@@ -759,7 +759,7 @@ function renderStudy(){
     viewFor(sc.img, sc.cond);
     const n = S.screens.filter(x => x.t === "find").indexOf(sc) + 1;
     body.innerHTML = `<h3>Find the aneurysm (${n} of 2)</h3>
-      <p>This image may contain an intracranial aneurysm. Click on the image where you think it is, then confirm. If you cannot find one, say so.</p>
+      <p>This image may contain an intracranial aneurysm. An aneurysm is a small, round bulge on the wall of an artery; in these images it appears bright, like the vessels. Click on the image where you think it is, then confirm. If you cannot find one, say so.</p>
       <div class="row-btns"><button class="primary" id="st-mark" disabled>Confirm location</button><button class="chip" id="st-none" type="button">I cannot find one</button></div>
       <div class="q" id="st-confq" hidden><span>How confident are you?</span>${scale("c", "Not at all", "Very")}<button class="primary" id="st-next" disabled>Continue</button></div>`;
     let rec = null; S.marking = true; S.onMark = () => { $("st-mark").disabled = false; };
